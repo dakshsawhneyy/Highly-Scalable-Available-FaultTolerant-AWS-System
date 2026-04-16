@@ -5,7 +5,7 @@ resource "aws_lb" "my_lb" {
   name               = "${var.project_name}-lb"
   internal           = false # LB is internet-facing
   load_balancer_type = "application"
-  security_groups    = [aws_security_group.my_sg.id]
+  security_groups    = [aws_security_group.alb_sg.id]
   subnets            = module.vpc.public_subnets
 
   tags = local.common_tags
@@ -19,7 +19,11 @@ resource "aws_lb_target_group" "my_tg" {
   vpc_id   = module.vpc.vpc_id
 
   health_check {
-    path = "/healthy" # /healthy route is created in service A
+    path                = "/"
+    interval            = 30
+    timeout             = 5
+    healthy_threshold   = 2
+    unhealthy_threshold = 2
   }
 
   tags = local.common_tags

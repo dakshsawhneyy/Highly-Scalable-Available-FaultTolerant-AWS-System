@@ -30,10 +30,16 @@ module "vpc" {
 resource "aws_launch_template" "my_launch_template" {
   image_id               = data.aws_ami.ubuntu.id
   instance_type          = "t3.micro"
-  key_name               = "general-key-pair"
+  key_name               = "everyday"
   vpc_security_group_ids = [aws_security_group.my_sg.id]
 
-  tags = local.common_tags
+  user_data = base64encode(
+    templatefile("${path.module}/user-data.sh", {})
+  )
+
+  tags = {
+    Name = "AWS-Platform"
+  }
 }
 
 resource "aws_autoscaling_group" "my_asg" {
